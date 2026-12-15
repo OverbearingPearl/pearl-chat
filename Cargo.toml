@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -11,8 +11,8 @@ repository = "https://github.com/OverbearingPearl/pearl-chat"
 authors = ["OverbearingPearl"]
 
 [workspace.dependencies]
-pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "0e98809e46d71d0ccf091195e3f9be89d0cc702c", version = "0.4.0" }
-pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "0e98809e46d71d0ccf091195e3f9be89d0cc702c", version = "0.4.0" }
+pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "09e64339539bc4c4be2644f1c789bee17aa6e9ec", version = "0.5.0" }
+pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "09e64339539bc4c4be2644f1c789bee17aa6e9ec", version = "0.5.0" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 serde_json = "1"
