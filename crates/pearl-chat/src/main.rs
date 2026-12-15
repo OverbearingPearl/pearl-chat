@@ -28,7 +28,8 @@ struct Cli {
     #[arg(long, default_value = "deepseek-chat")]
     model: String,
 
-    /// Protocol spoken to the endpoint.
+    /// Protocol spoken to the endpoint: openai-chat-completions,
+    /// openai-responses, anthropic-messages, or gemini-generate-content.
     #[arg(long, default_value = "openai-chat-completions")]
     protocol: String,
 
@@ -88,6 +89,10 @@ fn prompt(cli: &Cli) -> Result<String> {
         bail!("the prompt from stdin was empty");
     }
     Ok(text)
+}
+
+fn protocol(cli: &Cli) -> Result<Protocol> {
+    cli.protocol.parse::<Protocol>().map_err(anyhow::Error::msg)
 }
 
 fn effort(cli: &Cli) -> Result<Option<Effort>> {
@@ -155,10 +160,7 @@ async fn main() -> Result<()> {
     let text = prompt(&cli)?;
     let effort = effort(&cli)?;
     let dialect = dialect(&cli, &endpoint)?;
-    let protocol: Protocol = cli
-        .protocol
-        .parse::<Protocol>()
-        .map_err(anyhow::Error::msg)?;
+    let protocol = protocol(&cli)?;
 
     let mut messages = Vec::new();
     if let Some(system) = &cli.system {
@@ -191,6 +193,21 @@ mod tests {
     fn given_prompt_words_when_the_prompt_is_read_then_they_are_joined() {
         let cli = Cli::try_parse_from(["pearl-chat", "hello", "world"]).unwrap();
         assert_eq!(prompt(&cli).unwrap(), "hello world");
+    }
+
+    #[test]
+    fn given_each_protocol_name_when_it_is_parsed_then_the_facade_accepts_it() {
+        for word in [
+            "openai-chat-completions",
+            "openai-responses",
+            "anthropic-messages",
+            "gemini-generate-content",
+        ] {
+            let cli = Cli::try_parse_from(["pearl-chat", "--protocol", word, "hi"]).unwrap();
+            assert!(protocol(&cli).is_ok(), "{word} was refused");
+        }
+        let cli = Cli::try_parse_from(["pearl-chat", "--protocol", "unknown-proto", "hi"]).unwrap();
+        assert!(protocol(&cli).is_err());
     }
 
     #[test]
