@@ -10,4 +10,8 @@ endpoint resolution, and request semantics match the agent.
 Supported protocols: `openai-chat-completions` (default), `openai-responses`,
 `anthropic-messages`, and `gemini-generate-content`.
 
+With a shared price snapshot, `--show-cost` prints the estimated cost of the
+chat on stderr, and `--json` includes it in the answer object. The snapshot is
+the one managed by `pearl-price` and `pearl-agent price --allow-network`.
+
 Part of the [PEARL](https://github.com/OverbearingPearl/pearl-agent) family.

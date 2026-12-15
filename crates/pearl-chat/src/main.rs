@@ -11,7 +11,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use clap::Parser;
 use pearl_protocols::{Client, Protocol};
 use pearl_provider::auth;
-use pearl_provider::{ChatMessage, CompletionRequest, Dialect, Effort, Provider, Role};
+use pearl_provider::{ChatMessage, Completion, CompletionRequest, Dialect, Effort, Provider, Role};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -57,7 +57,12 @@ struct Cli {
     #[arg(long)]
     show_reasoning: bool,
 
-    /// Print a JSON object with the answer, reasoning, model, and usage.
+    /// Print the estimated cost of this chat on stderr when a card matches.
+    #[arg(long)]
+    show_cost: bool,
+
+    /// Print a JSON object with the answer, reasoning, model, usage, and
+    /// estimate.
     #[arg(long)]
     json: bool,
 }
@@ -120,10 +125,41 @@ fn dialect(cli: &Cli, endpoint: &str) -> Result<Dialect> {
     }
 }
 
-fn print_answer(cli: &Cli, completion: pearl_provider::Completion) -> Result<()> {
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+fn price_usage(usage: &pearl_provider::Usage) -> pearl_price::Usage {
+    pearl_price::Usage {
+        prompt_tokens: usage.prompt_tokens,
+        completion_tokens: usage.completion_tokens,
+        cached_tokens: usage.cached_tokens,
+        image_parts: 0,
+        rounds: 1,
+        actual_usd_nano: usage.cost_nano_usd,
+    }
+}
+
+fn estimate_cost(cli: &Cli, endpoint: &str, completion: &Completion) -> Option<String> {
+    let text = std::fs::read_to_string(pearl_price::snapshot_path()).ok()?;
+    let house = auth::provider_name(&auth::host_of(endpoint));
+    let card = pearl_price::load_card(&text, &house, &cli.model)?;
+    pearl_price::estimate(&card, &price_usage(&completion.usage), now_ms())
+}
+
+fn print_answer(cli: &Cli, completion: Completion, estimate: Option<&str>) -> Result<()> {
     if cli.show_reasoning {
         if let Some(reasoning) = &completion.reasoning {
             eprintln!("{reasoning}");
+        }
+    }
+    if cli.show_cost {
+        match estimate {
+            Some(estimate) => eprintln!("cost: {estimate}"),
+            None => eprintln!("cost: unavailable"),
         }
     }
     if cli.json {
@@ -138,6 +174,7 @@ fn print_answer(cli: &Cli, completion: pearl_provider::Completion) -> Result<()>
                 "cached_tokens": usage.cached_tokens,
                 "cost_nano_usd": usage.cost_nano_usd,
             },
+            "estimate": estimate,
             "tool_calls": completion.tool_calls,
         });
         println!(
@@ -178,11 +215,13 @@ async fn main() -> Result<()> {
         window: cli.window,
     };
 
+    let estimate_endpoint = endpoint.clone();
     let completion = Client::new(protocol, endpoint, String::new)
         .complete(request)
         .await
         .context("asking the model")?;
-    print_answer(&cli, completion)
+    let estimate = estimate_cost(&cli, &estimate_endpoint, &completion);
+    print_answer(&cli, completion, estimate.as_deref())
 }
 
 #[cfg(test)]
@@ -208,6 +247,22 @@ mod tests {
         }
         let cli = Cli::try_parse_from(["pearl-chat", "--protocol", "unknown-proto", "hi"]).unwrap();
         assert!(protocol(&cli).is_err());
+    }
+
+    #[test]
+    fn given_provider_usage_when_it_is_converted_then_the_price_usage_keeps_the_counts() {
+        let usage = pearl_provider::Usage {
+            prompt_tokens: 100,
+            completion_tokens: 20,
+            cost_nano_usd: Some(5000),
+            cached_tokens: 40,
+        };
+        let price = price_usage(&usage);
+        assert_eq!(price.prompt_tokens, 100);
+        assert_eq!(price.completion_tokens, 20);
+        assert_eq!(price.cached_tokens, 40);
+        assert_eq!(price.rounds, 1);
+        assert_eq!(price.actual_usd_nano, Some(5000));
     }
 
     #[test]
