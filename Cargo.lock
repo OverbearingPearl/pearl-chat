@@ -847,6 +847,7 @@ dependencies = [
 [[package]]
 name = "pearl-openai-chat-completions"
 version = "0.4.0"
+source = "git+https://github.com/OverbearingPearl/pearl-provider.git?rev=f7cf171d33cbfe90f2aeab7a7f51aec99b0dc70f#f7cf171d33cbfe90f2aeab7a7f51aec99b0dc70f"
 dependencies = [
  "pearl-provider",
  "reqwest",
@@ -859,6 +860,7 @@ dependencies = [
 [[package]]
 name = "pearl-provider"
 version = "0.4.0"
+source = "git+https://github.com/OverbearingPearl/pearl-provider.git?rev=f7cf171d33cbfe90f2aeab7a7f51aec99b0dc70f#f7cf171d33cbfe90f2aeab7a7f51aec99b0dc70f"
 dependencies = [
  "serde",
  "serde_json",
