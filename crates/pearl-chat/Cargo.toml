@@ -17,7 +17,7 @@ path = "src/main.rs"
 
 [dependencies]
 pearl-provider.workspace = true
-pearl-openai-chat-completions.workspace = true
+pearl-protocols.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 serde_json.workspace = true

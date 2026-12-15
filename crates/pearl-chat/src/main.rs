@@ -8,17 +8,10 @@
 use std::io::{IsTerminal, Read};
 
 use anyhow::{Context, Result, anyhow, bail};
-use clap::{Parser, ValueEnum};
-use pearl_openai_chat_completions::OpenAiHouses;
+use clap::Parser;
+use pearl_protocols::{Client, Protocol};
 use pearl_provider::auth;
 use pearl_provider::{ChatMessage, CompletionRequest, Dialect, Effort, Provider, Role};
-
-/// The wire this invocation speaks.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-enum Protocol {
-    /// OpenAI-compatible `/chat/completions`.
-    OpenAiChatCompletions,
-}
 
 #[derive(Debug, Parser)]
 #[command(
@@ -36,8 +29,8 @@ struct Cli {
     model: String,
 
     /// Protocol spoken to the endpoint.
-    #[arg(long, value_enum, default_value_t = Protocol::OpenAiChatCompletions)]
-    protocol: Protocol,
+    #[arg(long, default_value = "openai-chat-completions")]
+    protocol: String,
 
     /// Base URL of the endpoint. `PEARL_BASE_URL` is used when omitted.
     #[arg(long)]
@@ -162,9 +155,10 @@ async fn main() -> Result<()> {
     let text = prompt(&cli)?;
     let effort = effort(&cli)?;
     let dialect = dialect(&cli, &endpoint)?;
-    let protocol = match cli.protocol {
-        Protocol::OpenAiChatCompletions => Protocol::OpenAiChatCompletions,
-    };
+    let protocol: Protocol = cli
+        .protocol
+        .parse::<Protocol>()
+        .map_err(anyhow::Error::msg)?;
 
     let mut messages = Vec::new();
     if let Some(system) = &cli.system {
@@ -182,12 +176,10 @@ async fn main() -> Result<()> {
         window: cli.window,
     };
 
-    let completion = match protocol {
-        Protocol::OpenAiChatCompletions => OpenAiHouses::new(endpoint, String::new)
-            .complete(request)
-            .await
-            .context("asking the model")?,
-    };
+    let completion = Client::new(protocol, endpoint, String::new)
+        .complete(request)
+        .await
+        .context("asking the model")?;
     print_answer(&cli, completion)
 }
 
