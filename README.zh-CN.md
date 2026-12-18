@@ -26,11 +26,11 @@
 
 ## 角色、依赖与通信
 
-**角色。** `pearl-agent` 是交互式工作台：队列、界面、工具、沙箱一应俱全。`pearl-chat` 是一条一次性的管道：适合脚本、git hook、shell 提示和批处理，这些场景不需要在两次调用之间记住任何东西。两者共享凭据、端点和请求语义，但不共享状态。
+**角色：** `pearl-agent` 是交互式工作台：队列、界面、工具、沙箱一应俱全。`pearl-chat` 是一条一次性的管道：适合脚本、git hook、shell 提示和批处理，这些场景不需要在两次调用之间记住任何东西。两者共享凭据、端点和请求语义，但不共享状态。
 
-**依赖。** 依赖 `pearl-provider`（契约）、`pearl-protocols`（协议选择）和 `pearl-price`（可选费用估算）。它不依赖 agent、队列、日志或工具。
+**依赖：** 依赖 `pearl-provider`（契约）、`pearl-protocols`（协议选择）和 `pearl-price`（可选费用估算）。它不依赖 agent、队列、日志或工具。
 
-**通信。** 通过 `pearl-protocols` 向模型端点发一次 HTTPS 请求；回答写 stdout，推理和费用写 stderr，`--json` 时 stdout 只输出一个 JSON 对象。没有会话、没有日志、也没有共享守护进程。
+**通信：** 通过 `pearl-protocols` 向模型端点发一次 HTTPS 请求；回答写 stdout，推理和费用写 stderr，`--json` 时 stdout 只输出一个 JSON 对象。没有会话、没有日志、也没有共享守护进程。
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear", "htmlLabels": false, "nodeSpacing": 40, "rankSpacing": 60, "padding": 12}}}%%
