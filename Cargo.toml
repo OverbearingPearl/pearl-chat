@@ -11,8 +11,8 @@ repository = "https://github.com/OverbearingPearl/pearl-chat"
 authors = ["OverbearingPearl"]
 
 [workspace.dependencies]
-pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "a962c0aa888b8dab5f371e64e06d136d2c854c14", version = "0.5.1" }
-pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "a962c0aa888b8dab5f371e64e06d136d2c854c14", version = "0.5.1" }
+pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "b4aa9036077921c62fc06add888189666eaf28ef", version = "0.7.0" }
+pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "b4aa9036077921c62fc06add888189666eaf28ef", version = "0.7.0" }
 pearl-price = { git = "https://github.com/OverbearingPearl/pearl-money.git", rev = "962b665e172b462fdd65ef385736192c6f24b0fc", version = "0.6.0" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

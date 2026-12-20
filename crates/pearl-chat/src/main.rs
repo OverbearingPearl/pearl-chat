@@ -208,7 +208,6 @@ async fn main() -> Result<()> {
     let request = CompletionRequest {
         model: cli.model.clone(),
         messages,
-        stream: false,
         tools: Vec::new(),
         effort,
         dialect,
@@ -217,7 +216,7 @@ async fn main() -> Result<()> {
 
     let estimate_endpoint = endpoint.clone();
     let completion = Client::new(protocol, endpoint, String::new)
-        .complete(request)
+        .stream(request, &mut |_| {})
         .await
         .context("asking the model")?;
     let estimate = estimate_cost(&cli, &estimate_endpoint, &completion);
