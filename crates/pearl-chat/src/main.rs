@@ -45,7 +45,8 @@ struct Cli {
     #[arg(long)]
     effort: Option<String>,
 
-    /// Endpoint thinking dialect: openai, silent, qwen, glm, or anthropic.
+    /// Endpoint thinking dialect: openai, silent, deepseek, qwen, glm, or
+    /// anthropic.
     #[arg(long)]
     dialect: Option<String>,
 
@@ -116,7 +117,9 @@ fn effort(cli: &Cli) -> Result<Option<Effort>> {
 fn dialect(cli: &Cli, endpoint: &str) -> Result<Dialect> {
     match cli.dialect.as_deref() {
         Some(word) => Dialect::parse(word.trim()).ok_or_else(|| {
-            anyhow!("unknown dialect {word:?}; use openai, silent, qwen, glm, or anthropic")
+            anyhow!(
+                "unknown dialect {word:?}; use openai, silent, deepseek, qwen, glm, or anthropic"
+            )
         }),
         None => {
             let house = auth::provider_name(&auth::host_of(endpoint));
@@ -275,7 +278,7 @@ mod tests {
         let cli = Cli::try_parse_from(["pearl-chat", "hi"]).unwrap();
         assert_eq!(
             dialect(&cli, "https://api.deepseek.com").unwrap(),
-            Dialect::Silent
+            Dialect::DeepSeek
         );
         assert_eq!(
             dialect(&cli, "https://open.bigmodel.cn/api/paas/v4").unwrap(),
