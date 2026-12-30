@@ -213,6 +213,7 @@ async fn main() -> Result<()> {
         messages,
         tools: Vec::new(),
         effort,
+        summary: None,
         dialect,
         window: cli.window,
     };

@@ -3,17 +3,17 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.101"
 license = "MIT"
 repository = "https://github.com/OverbearingPearl/pearl-chat"
 authors = ["OverbearingPearl"]
 
 [workspace.dependencies]
-pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "92692a81b62d6f98184c159ff3a68b485dc33e64", version = "0.7.2" }
-pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "92692a81b62d6f98184c159ff3a68b485dc33e64", version = "0.7.2" }
-pearl-price = { git = "https://github.com/OverbearingPearl/pearl-money.git", rev = "37f97d86c7615a41606d4276f6d6c1d949b3612a", version = "0.6.4" }
+pearl-provider = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "5e4d6430438feb8bedfd2b3bcfdf2b83abb5a393", version = "0.8.0" }
+pearl-protocols = { git = "https://github.com/OverbearingPearl/pearl-provider.git", rev = "5e4d6430438feb8bedfd2b3bcfdf2b83abb5a393", version = "0.8.0" }
+pearl-price = { git = "https://github.com/OverbearingPearl/pearl-money.git", rev = "654e35bedf4b1c53555ed120f6f4606b6c6f4213", version = "0.6.5" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 serde_json = "1"
